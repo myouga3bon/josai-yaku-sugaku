@@ -85,6 +85,7 @@ footer{font-size:.78rem;color:#888;text-align:center;padding:20px 10px;border-to
 .mini{font:inherit;font-size:.82rem;border:1px solid #dc7aa0;background:#fff;color:#dc7aa0;border-radius:8px;padding:3px 10px;cursor:pointer}
 .badge{display:inline-block;min-width:1.5em;background:#4aa3d8;color:#fff;border-radius:99px;font-size:.75rem;padding:0 6px;margin-left:4px;text-align:center}
 .ruibtn{display:inline-block;margin:0;font:inherit;font-weight:800;font-size:.7rem;background:#fff;color:#2a6f9e;border:1.5px solid #9fcdee;border-radius:999px;padding:4px 8px;cursor:pointer;white-space:nowrap}body.tab .ruibtn{font-size:.85rem;padding:5px 11px}.chipbar .ruibtn{margin-left:0;margin-right:4px}
+.altwrap{padding:4px 8px 8px}.altbtn{font:inherit;font-weight:800;font-size:.68rem;background:#fff;color:#2a6f9e;border:1.5px solid #9fcdee;border-radius:999px;padding:2px 9px;cursor:pointer}.altbtn.on{background:#e6f3fc}.altbox{margin-top:6px;border-top:1px dashed #9fcdee;padding-top:6px}.bstep.alts .bn{background:#7fb8de;font-size:.7rem}
 .ruibtn.on{background:#e6f3fc;color:#2a6f9e}
 .ruiwrap{margin:-6px 0 14px 18px;max-width:860px;border-left:5px solid #9fcdee;padding-left:12px}
 .ruic{background:#f4faff;border:1px solid #c9e3f5;border-radius:12px;padding:10px 14px 12px;margin:10px 0;max-width:860px}
@@ -1093,6 +1094,7 @@ $$('#exbtns button').forEach(b=>b.onclick=()=>showEx(b.dataset.ex));
 function pEnsure(c){const w=c.querySelector('.pnls');if(!w||w.children.length)return true;if(!window.KD||!KD[c.dataset.key]){w.innerHTML='<div class="pnl on" style="display:block;padding:10px">解説データを読みこみ中です。少し待ってからもう一度押してください。</div>';return false}w.innerHTML=KD[c.dataset.key];return true}
 function pSync(c){const had=c.classList.contains('has-open');const on=!!c.querySelector('.pnl.on');c.classList.toggle('has-open',on);if(on&&!had)c.scrollIntoView({block:'start'})}
 function pk(b,i){const c=b.closest('.qcard');if(!pEnsure(c))return;const ch=c.querySelector('.pnls').children;const ids=String(i).split(',');const v=!ch[+ids[0]].classList.contains('on');ids.forEach(x=>ch[+x].classList.toggle('on',v));b.classList.toggle('on',v);pSync(c)}
+function altToggle(b){const x=b.nextElementSibling;const v=x.hidden;x.hidden=!v;b.classList.toggle('on',v);b.textContent=v?'別解を閉じる':'別解をみてみる'}
 function pclr(b){const c=b.closest('.qcard');c.querySelectorAll('.pb').forEach(x=>x.classList.remove('on'));c.querySelectorAll('.pnl').forEach(x=>x.classList.remove('on'));c.classList.remove('has-open')}
 function openAll(id,v){$$('#'+id+' .qcard').forEach(c=>{if(v&&!pEnsure(c))return;c.querySelectorAll('.pb').forEach(x=>x.classList.toggle('on',v));c.querySelectorAll('.pnl').forEach(x=>x.classList.toggle('on',v));c.classList.toggle('has-open',v)})}
 function setMode(m){document.body.classList.toggle('tab',m=='tab');document.body.classList.toggle('ph',m!='tab');$$('.modebar button').forEach(b=>b.classList.toggle('on',b.dataset.m==(m=='tab'?'tab':'ph')))}
