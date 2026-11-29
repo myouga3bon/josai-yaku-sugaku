@@ -113,12 +113,15 @@ body.tab .chipbar{flex-wrap:nowrap}body.tab .chipbar .pb,body.tab .chipbar .clr,
 .look{background:#f4faff;border-left:5px solid #9fcdee;border-radius:6px;padding:6px 10px;font-size:.95rem}
 .look b{display:inline-block;font-size:.74rem;border-radius:5px;padding:0 7px;margin-right:6px;color:#fff;background:#4aa3d8}
 .calc{padding:2px 6px;overflow-x:auto}.calc .katex-display{margin:.5em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}.calc .katex-display{text-align:left!important}.calc .katex-display>.katex{font-size:1.05em;text-align:left!important}
-body.tab .pnl:not(.fm):not(.an) .bbody{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;align-items:start}
-body.tab .pnl:not(.fm):not(.an) .calc{grid-column:1;grid-row:1;min-width:0}
-body.tab .pnl:not(.fm):not(.an) .look{grid-column:2;grid-row:1;margin-top:4px}body.tab .pnl:not(.fm):not(.an) .look b{display:none}
-body.tab .colh{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;font-weight:800;font-size:.8rem;color:#c0557f;margin-left:3.4em}body.tab .colh span:last-child{color:#2a6f9e}
+body.tab .pnl:not(.fm):not(.an) .bbody{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;align-items:start}
+body.tab .pnl:not(.fm):not(.an) .calc{grid-column:2;grid-row:1;min-width:0}
+body.tab .pnl:not(.fm):not(.an) .look{grid-column:1;grid-row:1;margin-top:4px}body.tab .pnl:not(.fm):not(.an) .look b{display:none}
+body.tab .colh{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;font-weight:800;font-size:.8rem;color:#c0557f;margin-left:3.4em}body.tab .colh span:last-child{color:#2a6f9e;order:-1}
 body.tab .calc .katex-display{text-align:left}body.tab .calc .katex-display>.katex{text-align:left}
 .qcard{scroll-margin-top:150px}
+body.ph .qcard .qh{gap:6px}body.ph .qcard .qh .no{font-size:.9rem}body.ph .qcard .qh .lv{font-size:.8rem}body.ph .qcard .qh .tag{font-size:.6rem;padding:0 7px;line-height:1.6}body.ph .qcard .qh .ex{font-size:.64rem}
+body.ph .chipbar{gap:3px}body.ph .chipbar .pb,body.ph .chipbar .clr,body.ph .chipbar .wbtn,body.ph .chipbar .ruibtn{font-size:.6rem;padding:2px 6px}
+body.ph .altbtn{font-size:.6rem}
 .qcard.has-open{display:flex;flex-direction:column;max-height:calc(100vh - 160px)}
 .qcard.has-open .qtop{flex:0 0 auto}
 .qcard.has-open .qtop .sq img,.qcard.has-open .qtop img{max-height:34vh;width:auto;max-width:100%;object-fit:contain}
