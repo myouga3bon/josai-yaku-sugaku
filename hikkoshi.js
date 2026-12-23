@@ -1,5 +1,5 @@
 /* アプリの引っ越し（前の住所 → 稲里アプリ）。前の住所では「引っ越しボタン」、新しい住所では記録の受け取りとホーム画面の案内をする。
-   ON が false の間は、?hikkoshi=1 を付けて開いたときだけ出る（お試し）。全員に出すときは true にする。 */
+   ON が false の間は、?hikkoshi=1 を付けて開いたとき、または「稲里教室」の看板を5回続けてタップした端末だけに出る（お試し）。全員に出すときは true にする。 */
 (() => {
   const ON = false;
   const APP = 'josai-yaku-sugaku', NAME = '城西薬アプリ', KEYS = ['josaiMathWrong1', 'josaiEngWrong1'], C = '#c94f7f';
@@ -73,6 +73,11 @@ ol{text-align:left;padding:0;list-style:none;display:grid;gap:10px}li{background
     if (q.get('hikkoshi') === '1') {            // お試し：ホーム画面に入れても、お試しのまま開くようにする
       S.set('hikkoshi_try', '1'); const m = document.querySelector('link[rel=manifest]'); if (m && !ON) m.href = 'hikkoshi-test.webmanifest';
     }
-    if (ON || S.get('hikkoshi_try')) L.get('hikkoshi_done') ? moved() : fab();
+    const start = () => L.get('hikkoshi_done') ? moved() : fab();
+    if (ON || S.get('hikkoshi_try') || L.get('hikkoshi_try')) start();
+    else {
+      let n = 0, t = 0; const sign = document.querySelector('.logo-sign');
+      if (sign) { sign.style.touchAction = 'manipulation'; sign.addEventListener('click', () => { const w = Date.now(); n = w - t < 900 ? n + 1 : 1; t = w; if (n >= 5) { n = 0; L.set('hikkoshi_try', '1'); start() } }); }
+    }
   } else if (location.origin === NEW || window.__HIKKOSHI_API) receive();
 })();
