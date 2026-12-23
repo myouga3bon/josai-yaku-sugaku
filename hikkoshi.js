@@ -2,7 +2,7 @@
    ON が false の間は、?hikkoshi=1 を付けて開いたとき、または「稲里教室」の看板を5回続けてタップした端末だけに出る（お試し）。全員に出すときは true にする。 */
 (() => {
   const ON = false;
-  const APP = 'josai-yaku-sugaku', NAME = '城西薬アプリ', KEYS = ['josaiMathWrong1', 'josaiEngWrong1'], C = '#c94f7f';
+  const APP = 'josai-yaku-sugaku', NAME = '城西薬アプリ', KEYS = ['josaiMathWrong1', 'josaiEngWrong1'], LAB = ['数学', '英語'], C = '#c94f7f';
   const OLD = 'myouga3bon.github.io', NEW = 'https://inasato-apps.pages.dev';
   const q = new URLSearchParams(location.search), api = window.__HIKKOSHI_API || NEW, isOld = location.hostname === OLD || window.__HIKKOSHI_OLD;
   let ins = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ins = e; const b = root && root.getElementById('add'); if (b) b.hidden = false; });
@@ -11,6 +11,7 @@
   const obj = k => { try { const v = JSON.parse(L.get(k) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {} } catch (e) { return {} } };
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), android = /Android/.test(navigator.userAgent);
   const alone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const each = ns => ns.map((n, i) => n ? LAB[i] + n + '問' : '').filter(Boolean).join('・');      // 「数学2問・英語1問」
   let root = null;
   const show = (html, cover) => {
     if (!root) { const h = document.createElement('div'); h.id = 'hikkoshi'; document.body.append(h); root = h.attachShadow({ mode: 'open' }); }
@@ -26,14 +27,13 @@ ol{text-align:left;padding:0;list-style:none;display:grid;gap:10px}li{background
 
   /* ---------- 前の住所 ---------- */
   const go = `${NEW}/${APP}/?hikkoshi=1`;
-  const count = () => KEYS.reduce((n, k) => n + Object.keys(obj(k)).length, 0);
   function moved() {
     const safari = ios && alone ? go.replace('https://', 'x-safari-https://') : go;
     const $ = show(`<div class="bg"><div class="box" role="dialog" aria-modal="true" aria-labelledby="t"><h2 id="t">引っ越しました</h2><p>これからは、新しい${NAME}を<br>使ってください。</p><a class="a" id="o" href="${safari}">新しいアプリをひらく</a>${safari !== go ? `<a class="a s" href="${go}">ひらかないときはこちら</a>` : ''}${alone ? '<p>前のアイコンは、長押しして<b>消してね</b>。</p>' : ''}<button class="s" id="back">前のアプリにもどる</button></div></div>`, true);
     $('back').onclick = () => { L.del('hikkoshi_done'); fab() };
   }
   function ask() {
-    const n = count(), $ = show(`<div class="bg"><form class="box" role="dialog" aria-modal="true" aria-labelledby="t"><h2 id="t">アプリの引っ越し</h2>${n ? `<p>まちがえた問題 <b>${n}問</b>も<br>いっしょに引っ越します。</p>` : ''}<label for="c">生徒コード</label><input id="c" inputmode="numeric" maxlength="5" autocomplete="off" required><p class="e" id="e" role="alert" hidden></p><button id="g">引っ越す</button><button type="button" class="s" id="x">あとで</button></form></div>`);
+    const n = each(KEYS.map(k => Object.keys(obj(k)).length)), $ = show(`<div class="bg"><form class="box" role="dialog" aria-modal="true" aria-labelledby="t"><h2 id="t">アプリの引っ越し</h2>${n ? `<p>まちがえた問題<br><b>${n}</b>も<br>いっしょに引っ越します。</p>` : ''}<label for="c">生徒コード</label><input id="c" inputmode="numeric" maxlength="5" autocomplete="off" required><p class="e" id="e" role="alert" hidden></p><button id="g">引っ越す</button><button type="button" class="s" id="x">あとで</button></form></div>`);
     $('c').focus(); $('x').onclick = fab;
     root.querySelector('form').onsubmit = async ev => {
       ev.preventDefault(); const er = m => { $('e').textContent = m; $('e').hidden = false; $('g').disabled = false; $('g').textContent = '引っ越す' };
@@ -53,18 +53,23 @@ ol{text-align:left;padding:0;list-style:none;display:grid;gap:10px}li{background
     if (!L.get('hikkoshi_in') && !S.get('hikkoshi_no')) {
       try {
         const r = await fetch('/_mv?a=' + APP, { cache: 'no-store' }), j = r.ok ? await r.json() : {};
+        if (r.status === 401) { if ((q.get('hikkoshi') === '1' || alone) && !L.get('hikkoshi_ask')) who(); return }      // 先生の暗証で入っていて、だれの記録か分からない
         if (j.data) {
-          let n = 0, ok = true; for (const k of KEYS) if (j.data[k]) { n += Object.keys(j.data[k]).length; ok = L.set(k, JSON.stringify({ ...j.data[k], ...obj(k) })) && ok }
+          const ns = KEYS.map(k => Object.keys(j.data[k] || {}).length), n = each(ns); let ok = true; for (const k of KEYS) if (j.data[k]) { ok = L.set(k, JSON.stringify({ ...j.data[k], ...obj(k) })) && ok }
           if (ok) { L.set('hikkoshi_in', String(j.t)); if (n) { S.set('hikkoshi_n', n); location.reload(); return } }
         } else S.set('hikkoshi_no', '1');
       } catch (e) {}
     }
-    if (q.get('hikkoshi') === '1' && !alone) home();
+    if ((q.get('hikkoshi') === '1' && !alone) || (alone && S.get('hikkoshi_n'))) home();
+  }
+  function who() {
+    const $ = show(`<div class="bg"><form class="box" method="post" action="/_in" role="dialog" aria-modal="true" aria-labelledby="t"><h2 id="t">記録を受け取る</h2><p>引っ越しのときに入れた<br>生徒コードを入れてください。</p><label for="c">生徒コード</label><input id="c" name="code" inputmode="numeric" pattern="[0-9０-９]{5}" maxlength="5" autocomplete="off" required><input type="hidden" name="next" value="/${APP}/?hikkoshi=1"><button>受け取る</button><button type="button" class="s" id="x">受け取らない</button></form></div>`);
+    $('x').onclick = () => { L.set('hikkoshi_ask', '1'); hide() };
   }
   function home() {
-    const n = +S.get('hikkoshi_n') || 0, share = '<svg viewBox="0 0 24 24" fill="none" stroke="#1f78d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="共有"><path d="M12 15V3M8 6.5 12 2.5l4 4M7 10H5v11h14V10h-2"/></svg>';
-    const step = ios ? `<ol><li>1. 画面の ${share} を押す</li><li>2. 下にスクロールして<b>「ホーム画面に追加」</b></li><li>3. 右上の<b>「追加」</b></li></ol>` : android ? '<ol><li>1. 右上の <b>︙</b> を押す</li><li>2. <b>「ホーム画面に追加」</b></li></ol>' : '';
-    const $ = show(`<div class="bg"><div class="box" role="dialog" aria-modal="true" aria-labelledby="t"><h2 id="t">引っ越し完了！</h2>${n ? `<p>まちがえた問題 <b>${n}問</b>が<br>とどきました。</p>` : ''}<button id="add" ${ins ? '' : 'hidden'}>ホーム画面に追加</button>${step ? `<div id="st">${step}</div>` : ''}<button class="s" id="x">とじる</button></div></div>`);
+    const n = S.get('hikkoshi_n') || '', share = '<svg viewBox="0 0 24 24" fill="none" stroke="#1f78d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="共有"><path d="M12 15V3M8 6.5 12 2.5l4 4M7 10H5v11h14V10h-2"/></svg>';
+    S.set('hikkoshi_n', ''); const step = alone ? '' : ios ? `<ol><li>1. 画面の ${share} を押す</li><li>2. 下にスクロールして<b>「ホーム画面に追加」</b></li><li>3. 右上の<b>「追加」</b></li></ol>` : android ? '<ol><li>1. 右上の <b>︙</b> を押す</li><li>2. <b>「ホーム画面に追加」</b></li></ol>' : '';
+    const $ = show(`<div class="bg"><div class="box" role="dialog" aria-modal="true" aria-labelledby="t"><h2 id="t">引っ越し完了！</h2>${n ? `<p>まちがえた問題<br><b>${n}</b>が<br>とどきました。</p>` : ''}<button id="add" ${ins && !alone ? '' : 'hidden'}>ホーム画面に追加</button>${step ? `<div id="st">${step}</div>` : ''}<button class="s" id="x">とじる</button></div></div>`);
     $('add').onclick = async () => { if (!ins) return; ins.prompt(); await ins.userChoice; ins = null; done() };
     const done = () => { hide(); history.replaceState(null, '', location.pathname + location.hash) }; $('x').onclick = done;
   }
